@@ -1,0 +1,80 @@
+{% extends 'nano/base.html' %}
+{% block title %}POS{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between;align-items:center;">
+  <h2>Point of Sale</h2>
+  <form method="post" style="margin:0;">{% csrf_token %}
+    <input type="hidden" name="action" value="clear">
+    <button class="btn btn-danger btn-sm" type="submit">Clear cart</button>
+  </form>
+</div>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start;">
+  <div class="card">
+    <h3>Products</h3>
+    <div class="grid">
+      {% for p in products %}
+      <div style="border:1px solid var(--border);border-radius:10px;padding:10px;">
+        <div style="font-weight:600;">{{ p.name }}</div>
+        <div class="muted">R{{ p.price }} · {{ p.stock }} in stock</div>
+        <form method="post" style="margin-top:8px;">{% csrf_token %}
+          <input type="hidden" name="action" value="add">
+          <input type="hidden" name="product_id" value="{{ p.id }}">
+          <button class="btn btn-sm" type="submit"{% if p.stock == 0 %} disabled{% endif %}>Add</button>
+        </form>
+      </div>
+      {% empty %}
+      <p class="muted">No products yet. <a href="{% url 'products' %}">Add some stock</a>.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Cart</h3>
+    {% if cart_items %}
+    <table>
+      <tr><th>Item</th><th>Qty</th><th></th><th></th></tr>
+      {% for item in cart_items %}
+      <tr>
+        <td>{{ item.product.name }}<br><span class="muted">R{{ item.product.price }}</span></td>
+        <td>
+          <form method="post" style="display:inline;">{% csrf_token %}
+            <input type="hidden" name="action" value="dec">
+            <input type="hidden" name="product_id" value="{{ item.product.id }}">
+            <button class="btn btn-sm btn-secondary" type="submit">&minus;</button>
+          </form>
+          {{ item.qty }}
+          <form method="post" style="display:inline;">{% csrf_token %}
+            <input type="hidden" name="action" value="inc">
+            <input type="hidden" name="product_id" value="{{ item.product.id }}">
+            <button class="btn btn-sm btn-secondary" type="submit">+</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" style="display:inline;">{% csrf_token %}
+            <input type="hidden" name="action" value="remove">
+            <input type="hidden" name="product_id" value="{{ item.product.id }}">
+            <button class="btn btn-sm btn-danger" type="submit">x</button>
+          </form>
+        </td>
+        <td>R{{ item.line_total }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <div style="font-size:20px;font-weight:700;margin:10px 0;">Total: R{{ cart_total }}</div>
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="action" value="complete">
+      <label>Payment method</label>
+      <select name="payment_method">
+        <option value="cash">Cash</option>
+        <option value="card">Card</option>
+        <option value="mobile">Mobile Payment</option>
+      </select>
+      <button class="btn" type="submit" style="width:100%;">Complete Sale</button>
+    </form>
+    {% else %}
+    <p class="muted">Cart is empty. Add products from the left.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

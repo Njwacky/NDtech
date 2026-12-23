@@ -1,49 +1,12 @@
-{% extends 'nano/base_auth.html' %}
-{% load static %}
-
-{% block title %}Sign In - NDtech POS{% endblock %}
-
+{% extends 'nano/base.html' %}
+{% block title %}Sign In{% endblock %}
 {% block content %}
-  <div class="auth-header">
-    <a class="brand" href="{% url 'home' %}">
-      <img class="brand-logo" src="{% static 'nano/icon-96.png' %}" alt="NDtech" />
-      <span>NDtech POS</span>
-    </a>
-    <h1>Sign in</h1>
-    <p class="muted">Welcome back.</p>
-  </div>
-
-  <form class="auth-form" method="post" action="{% url 'sign_in' %}">
-    {% csrf_token %}
-
-    <label class="field">
-      <span>Username</span>
-      <input name="username" type="text" autocomplete="username" required value="{{ request.POST.username|default:'' }}" />
-    </label>
-
-    <label class="field">
-      <span>Password</span>
-      <input name="password" type="password" autocomplete="current-password" required />
-    </label>
-
-    <button class="btn btn-primary" type="submit">Sign in</button>
-
-    <div class="auth-links">
-      <a href="{% url 'register' %}" class="link">Register</a>
-      <span class="dot">•</span>
-      <a href="{% url 'forgot_password' %}" class="link">Forgot password?</a>
-    </div>
-
-    {% if dev_quick_login %}
-      <div class="dev-login">
-        <a class="btn btn-dev" href="{% url 'dev_quick_login' %}">
-          <i class="fas fa-bolt"></i> Quick sign in as admin
-        </a>
-        <p class="dev-note">
-          Development mode only — this button disappears when <code>DJANGO_DEBUG=False</code>.
-        </p>
-      </div>
-    {% endif %}
+<div class="card" style="max-width:400px;margin:40px auto;">
+  <h2>Sign In</h2>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit" style="width:100%;">Sign In</button>
   </form>
+  <p class="muted" style="margin-top:12px;">No account yet? <a href="{% url 'sign_up' %}">Create one</a></p>
+</div>
 {% endblock %}
-
