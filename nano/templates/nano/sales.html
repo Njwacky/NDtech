@@ -1,0 +1,38 @@
+{% extends 'nano/base.html' %}
+{% block title %}Sales{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between;">
+  <h2>Sales</h2>
+  <div class="row">
+    <form method="get" class="row">
+      <input type="date" name="date" value="{{ date }}" style="max-width:200px;">
+      <button class="btn btn-secondary" type="submit">Filter</button>
+    </form>
+    <a class="btn btn-secondary" href="{% url 'sales' %}">All</a>
+  </div>
+</div>
+
+<div class="card">
+  <strong>Total: R{{ total }}</strong>
+  {% if selected_date %} &mdash; for {{ selected_date }}{% endif %}
+</div>
+
+<div class="card" style="padding:0;overflow:auto;">
+  <table>
+    <tr><th>#</th><th>Date</th><th>Items</th><th>Payment</th><th>Total</th></tr>
+    {% for s in sales %}
+    <tr>
+      <td>{{ s.id }}</td>
+      <td>{{ s.sale_date|date:"Y-m-d H:i" }}</td>
+      <td>
+        {% for it in s.items.all %}{{ it.product.name }} x{{ it.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}
+      </td>
+      <td>{{ s.get_payment_method_display }}</td>
+      <td>R{{ s.total_amount }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="muted">No sales yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

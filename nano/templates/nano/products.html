@@ -1,0 +1,36 @@
+{% extends 'nano/base.html' %}
+{% block title %}Stock{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between;">
+  <h2>Stock</h2>
+  <a class="btn" href="{% url 'product_add' %}">+ Add Product</a>
+</div>
+
+<form method="get" class="row" style="margin-bottom:12px;">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search products..." style="max-width:300px;">
+  <button class="btn btn-secondary" type="submit">Search</button>
+</form>
+
+<div class="card" style="padding:0;overflow:auto;">
+  <table>
+    <tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr>
+    {% for p in products %}
+    <tr>
+      <td>{{ p.name }}{% if p.id in low_ids %} <span style="color:#dc2626;font-size:12px;">Low</span>{% endif %}</td>
+      <td class="muted">{{ p.get_category_display }}</td>
+      <td>R{{ p.price }}</td>
+      <td>{{ p.stock }}</td>
+      <td class="row">
+        <a class="btn btn-sm btn-secondary" href="{% url 'product_edit' p.id %}">Edit</a>
+        <form method="post" action="{% url 'product_delete' p.id %}" onsubmit="return confirm('Delete {{ p.name }}?');">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="muted">No products found.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

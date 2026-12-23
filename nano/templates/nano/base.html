@@ -1,210 +1,58 @@
-{% load static %}
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% block title %}NDtech POS{% endblock %}</title>
-  
-  <!-- Premium Typography -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-  
-  <!-- Core & Navbar Styles -->
-  <link rel="stylesheet" href="{% static 'nano/css/app.css' %}" />
-  <link rel="stylesheet" href="{% static 'nano/css/navbar.css' %}" />
-
-  <!-- Design tokens & shared components (load last so it wins over app.css) -->
-  <link rel="stylesheet" href="{% static 'nano/css/components.css' %}" />
-  
-  {% block extra_css %}{% endblock %}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}NDtech Spaza{% endblock %}</title>
+<style>
+:root{
+  --brand:#0f766e; --bg:#f8fafc; --card:#fff; --text:#0f172a;
+  --muted:#64748b; --border:#e2e8f0;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);}
+header{background:var(--brand);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+header .brand{font-weight:700;font-size:18px;}
+nav a{color:#fff;text-decoration:none;margin-left:14px;font-size:14px;}
+nav a:hover{text-decoration:underline;}
+.container{max-width:1000px;margin:0 auto;padding:16px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.btn{display:inline-block;background:var(--brand);color:#fff;border:none;border-radius:8px;padding:10px 14px;font-size:14px;cursor:pointer;text-decoration:none;}
+.btn:hover{opacity:.9;}
+.btn-secondary{background:#475569;}
+.btn-danger{background:#dc2626;}
+.btn-sm{padding:6px 10px;font-size:13px;}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:14px;margin-bottom:10px;}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px;}
+table{width:100%;border-collapse:collapse;}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle;}
+.messages{list-style:none;padding:0;margin:0 0 12px;}
+.messages li{padding:10px 12px;border-radius:8px;margin-bottom:6px;}
+.messages .success{background:#dcfce7;color:#166534;}
+.messages .error{background:#fee2e2;color:#991b1b;}
+.muted{color:var(--muted);}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.stat{font-size:28px;font-weight:700;}
+a{color:var(--brand);}
+</style>
 </head>
-<body class="{% if request.user.is_authenticated %}has-navbar{% else %}auth-body{% endif %}">
-
-  {% if request.user.is_authenticated %}
-  <!-- Main Glassmorphic Navbar -->
-  <nav class="main-navbar">
-    <div class="nav-container">
-      <a class="nav-brand" href="{% url 'home' %}">
-        <img class="nav-logo" src="{% static 'nano/icon-96.png' %}" alt="NDtech Logo" />
-        <span>NDtech POS</span>
-      </a>
-
-      <!-- Navigation Links -->
-      <ul class="nav-menu" id="nav-menu">
-        {% with company_display_name=request.user.userprofile.company_name|default:"NDtech" %}
-        <li class="nav-item {% if request.path == '/' %}active{% endif %}">
-          <a class="nav-link" href="{% url 'home' %}">
-            <i class="fas fa-cash-register"></i>
-            {% if company_display_name and company_display_name|length > 10 %}
-              POS
-            {% else %}
-              {{ company_display_name|default:"NDtech" }}
-            {% endif %}
-          </a>
-        </li>
-        {% endwith %}
-
-        <li class="nav-item {% if '/pending_orders/' in request.path %}active{% endif %}">
-          <a class="nav-link" href="{% url 'pending_orders' %}">
-            <i class="fas fa-clock"></i> Pending Orders
-          </a>
-        </li>
-        <li class="nav-item {% if '/completed_orders/' in request.path %}active{% endif %}">
-          <a class="nav-link" href="{% url 'completed_orders' %}">
-            <i class="fas fa-check"></i> Completed Orders
-          </a>
-        </li>
-        <li class="nav-item {% if '/airtime/' in request.path %}active{% endif %}">
-          <a class="nav-link" href="{% url 'airtime_dashboard' %}">
-            <i class="fas fa-mobile-screen-button"></i> Airtime
-          </a>
-        </li>
-        <li class="nav-item {% if '/warehouse/' in request.path %}active{% endif %}">
-          <a class="nav-link" href="{% url 'price_comparisons' %}">
-            <i class="fas fa-warehouse"></i> Warehouse
-          </a>
-        </li>
-        <li class="nav-item {% if '/add_stock/' in request.path %}active{% endif %}">
-          <a class="nav-link" href="{% url 'add_stock' %}">
-            <i class="fas fa-boxes-stacked"></i> Manage Stock
-          </a>
-        </li>
-        <li class="nav-item {% if '/manage_users/' in request.path %}active{% endif %}">
-          <a class="nav-link" href="{% url 'manage_users' %}">
-            <i class="fas fa-users-gear"></i> Manage Users
-          </a>
-        </li>
-      </ul>
-
-      <!-- User Profile & Action Actions -->
-      <div class="nav-actions">
-        <!-- Secret Admin Access Icon -->
-        {% if request.user.is_superuser or request.user.userprofile.role == 'admin' %}
-        <button class="secret-admin-btn" id="secret-admin-btn" title="Admin Access" style="background: none; border: none; color: #ff4f6d; font-size: 18px; cursor: pointer; padding: 8px; margin-right: 10px;">
-          <i class="fas fa-user-secret"></i>
-        </button>
-        {% endif %}
-
-        <div class="nav-user">
-          <div class="user-avatar">
-            {{ request.user.username|first|upper }}
-          </div>
-          <div class="user-info">
-            <span class="user-name">{{ request.user.userprofile.get_display_name|default:request.user.username }}</span>
-            <span class="user-role-badge role-{{ request.user.userprofile.role|default:'cashier' }}">
-              {{ request.user.userprofile.role|default:'Cashier' }}
-            </span>
-          </div>
-        </div>
-        
-        <a class="btn-nav-logout" href="{% url 'logout' %}" title="Logout">
-          <i class="fas fa-right-from-bracket"></i>
-        </a>
-
-        <!-- Mobile Hamburger Menu Button -->
-        <button class="nav-toggle-btn" id="nav-toggle" aria-label="Toggle navigation menu">
-          <i class="fas fa-bars"></i>
-        </button>
-      </div>
-    </div>
+<body>
+<header>
+  <div class="brand">NDtech Spaza</div>
+  {% if user.is_authenticated %}
+  <nav>
+    <a href="{% url 'home' %}">Dashboard</a>
+    <a href="{% url 'pos' %}">POS</a>
+    <a href="{% url 'products' %}">Stock</a>
+    <a href="{% url 'sales' %}">Sales</a>
+    <a href="{% url 'logout' %}">Logout</a>
   </nav>
   {% endif %}
-
-  <!-- Core Content Block -->
+</header>
+<div class="container">
+  {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
   {% block content %}{% endblock %}
-
-  <!-- Feedback/Alert Dialogs -->
-  {% if messages %}
-  <div class="toasts" aria-live="polite" aria-relevant="additions">
-    {% for message in messages %}
-      <div class="toast toast-{{ message.tags }}">{{ message }}</div>
-    {% endfor %}
-  </div>
-  {% endif %}
-
-  <!-- Mobile Menu Toggle Javascript -->
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const toggleBtn = document.getElementById('nav-toggle');
-      const navMenu = document.getElementById('nav-menu');
-
-      if (toggleBtn && navMenu) {
-        toggleBtn.addEventListener('click', function(e) {
-          e.stopPropagation();
-          navMenu.classList.toggle('mobile-open');
-          const icon = toggleBtn.querySelector('i');
-          if (icon) {
-            if (navMenu.classList.contains('mobile-open')) {
-              icon.className = 'fas fa-xmark';
-            } else {
-              icon.className = 'fas fa-bars';
-            }
-          }
-        });
-
-        // Close menu if clicking outside
-        document.addEventListener('click', function(e) {
-          if (navMenu.classList.contains('mobile-open') && !navMenu.contains(e.target) && !toggleBtn.contains(e.target)) {
-            navMenu.classList.remove('mobile-open');
-            const icon = toggleBtn.querySelector('i');
-            if (icon) {
-              icon.className = 'fas fa-bars';
-            }
-          }
-        });
-      }
-
-      // Secret Admin Access
-      const secretBtn = document.getElementById('secret-admin-btn');
-      if (secretBtn) {
-        secretBtn.addEventListener('click', function() {
-          const password = prompt('Enter admin password to access NDtechTrack:');
-          if (password) {
-            fetch('/verify-admin-password/', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': getCookie('csrftoken')
-              },
-              body: JSON.stringify({ password: password })
-            })
-            .then(response => response.json())
-            .then(data => {
-              if (data.success) {
-                window.location.href = '/ndtechtrack/';
-              } else {
-                alert('Incorrect password');
-              }
-            })
-            .catch(error => {
-              alert('Error verifying password');
-            });
-          }
-        });
-      }
-
-      function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-          const cookies = document.cookie.split(';');
-          for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            if (cookie.substring(0, name.length + 1) === (name + '=')) {
-              cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-              break;
-            }
-          }
-        }
-        return cookieValue;
-      }
-    });
-  </script>
-  
-  {% block extra_js %}{% endblock %}
+</div>
 </body>
 </html>

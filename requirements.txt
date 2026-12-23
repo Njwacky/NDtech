@@ -1,21 +1,3 @@
 Django>=4.0.0
-djangorestframework>=3.14.0
-drf-spectacular>=0.26.0
-django-filter>=23.0
-openpyxl>=3.1.0
-pandas>=2.0.0
 gunicorn>=21.0.0
-firebase-admin>=6.0.0
-requests>=2.31.0
-openfoodfacts>=0.1.0
-Pillow>=10.0.0
-
-django-cors-headers>=4.0.0
 python-decouple>=3.8
-cryptography>=3.4.8
-django-extensions>=3.2.0
-
-# Production Requirements
-whitenoise>=6.5.0
-psycopg2-binary>=2.9.0
-dj-database-url>=2.1.0
