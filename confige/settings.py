@@ -21,6 +21,11 @@ DEBUG = config('DJANGO_DEBUG', default=True, cast=bool)
 
 ALLOWED_HOSTS = config('DJANGO_ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',')
 
+# Origins allowed to submit forms (must include scheme, e.g. https://example.com).
+CSRF_TRUSTED_ORIGINS = [
+    o.strip() for o in config('DJANGO_CSRF_TRUSTED_ORIGINS', default='').split(',') if o.strip()
+]
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
